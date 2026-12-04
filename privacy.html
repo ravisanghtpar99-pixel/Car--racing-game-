@@ -1,48 +1,876 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — Turbo Lanes</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
-      line-height: 1.65;
-      color: #0f172a;
-      background: #ffffff;
-    }
-    h1 {
-      color: #0284c7;
-      margin-bottom: 8px;
-    }
-    h2 {
-      margin-top: 24px;
-      font-size: 1.15rem;
-      color: #1e293b;
-    }
-    .meta {
-      color: #475569;
-      font-size: 0.95rem;
-      margin-bottom: 20px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Turbo Lanes - 3-Lane Neon Car Racing</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    background: #090617;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100vh;
+    max-height: 850px;
+    background: linear-gradient(180deg, #130b2e 0%, #090617 100%);
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(255, 0, 128, 0.25);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 20px;
+    background: radial-gradient(circle at top, rgba(45, 18, 92, 0.92), rgba(9, 6, 23, 0.96));
+    z-index: 10;
+    transition: opacity 0.2s ease;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #ffd84d;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .title-box {
+    text-align: center;
+    margin-top: 10px;
+  }
+  .game-title {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.05;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #00f0ff, #ff2a85);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.4));
+  }
+  .subtitle {
+    color: #b8a9d9;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .card {
+    background: rgba(24, 15, 54, 0.85);
+    border: 2px solid #00f0ff;
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+  }
+  .card-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #9de8ff;
+  }
+  .card-value {
+    font-size: 34px;
+    font-weight: 900;
+    color: #ffd84d;
+    margin-top: 4px;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: transform 0.1s ease, opacity 0.2s;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, #ff1e7a, #ff5e62);
+    color: #fff;
+    box-shadow: 0 6px 24px rgba(255, 30, 122, 0.45);
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid #00f0ff;
+    color: #00f0ff;
+    margin-top: 12px;
+  }
+  .btn-small {
+    padding: 10px 14px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .controls-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #8f82b5;
+  }
+  .policy-link-btn {
+    background: none;
+    border: none;
+    color: #00f0ff;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  /* Privacy Modal */
+  #privacyModal {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 4, 18, 0.92);
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .policy-box {
+    background: #170f36;
+    border: 1.5px solid #00f0ff;
+    border-radius: 18px;
+    padding: 18px;
+    width: 100%;
+    max-height: 78vh;
+    overflow-y: auto;
+    user-select: text;
+    -webkit-user-select: text;
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+  }
+  .policy-box h2 {
+    font-size: 20px;
+    color: #00f0ff;
+    margin-bottom: 4px;
+  }
+  .policy-meta {
+    font-size: 12px;
+    color: #b8a9d9;
+    margin-bottom: 12px;
+  }
+  .policy-box h3 {
+    font-size: 15px;
+    color: #ffd84d;
+    margin-top: 12px;
+    margin-bottom: 4px;
+  }
+  .policy-box p {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #e6e0f8;
+  }
+
+  /* Garage */
+  .garage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .back-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .garage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    overflow-y: auto;
+    padding: 6px 2px;
+    margin: 12px 0;
+    flex: 1;
+  }
+  .car-card {
+    background: rgba(25, 16, 56, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .car-card.active {
+    border-color: #00f0ff;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+  }
+  .car-preview {
+    width: 44px;
+    height: 76px;
+    margin: 6px auto 10px;
+    border-radius: 10px;
+    position: relative;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+  .car-preview::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 6px;
+    right: 6px;
+    height: 18px;
+    background: rgba(10, 15, 30, 0.85);
+    border-radius: 4px;
+  }
+  .car-name {
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .car-stat {
+    font-size: 11px;
+    color: #a99bc9;
+    margin-bottom: 10px;
+  }
+  .toast {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ff2a85;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  /* HUD */
+  #hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .hud-box {
+    background: rgba(12, 8, 30, 0.8);
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  #pauseBtn {
+    pointer-events: auto;
+    background: rgba(255, 30, 122, 0.9);
+    border: none;
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #levelBanner {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #00f0ff, #ff2a85);
+    color: #090617;
+    font-weight: 900;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    z-index: 6;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+</style>
 </head>
 <body>
-  <h1>Privacy Policy for Turbo Lanes</h1>
-  <div class="meta"><strong>Last updated:</strong> December 2026</div>
+<div id="app">
+  <canvas id="gameCanvas"></canvas>
 
-  <p>Turbo Lanes respects your privacy. This game does not collect, store, or share personal information such as your name, email address, phone number, or exact location.</p>
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-box">Score: <span id="hudScore">0</span></div>
+    <div class="hud-box" style="color:#ffd84d;">★ <span id="hudCoins">0</span></div>
+    <button id="pauseBtn">❚❚</button>
+  </div>
+  <div id="levelBanner">LEVEL 2 - CYBER NIGHT</div>
 
-  <h2>Game Data and Storage</h2>
-  <p>Your high score and game preferences (such as sound or control settings) are stored locally on your own device using browser or app storage. This data remains on your device.</p>
+  <!-- Home Screen -->
+  <div id="homeScreen" class="screen">
+    <div class="top-bar">
+      <div class="pill">★ <span id="homeCoins">0</span></div>
+      <div class="pill" style="color:#00f0ff;">Car: <span id="homeCarName">Neon Racer</span></div>
+    </div>
 
-  <h2>Third-Party Services</h2>
-  <p>If third-party services, ads, or analytics are added in future updates, this privacy policy will be updated to reflect those changes.</p>
+    <div class="title-box">
+      <div class="game-title">TURBO<br>LANES</div>
+      <div class="subtitle">3-Lane Neon Highway Racer</div>
+    </div>
 
-  <h2>Contact</h2>
-  <p>If you have questions about this privacy policy, you can reach out through the official GitHub repository: <strong>ravisanghtpar99-pixel/Car--racing-game-</strong>.</p>
+    <div class="card">
+      <div class="card-label">High Score</div>
+      <div class="card-value" id="homeHighScore">0</div>
+    </div>
+
+    <div>
+      <button class="btn btn-primary" id="startBtn">Start Game</button>
+      <button class="btn btn-secondary" id="openGarageBtn">Garage & Cars</button>
+    </div>
+
+    <div class="footer-links">
+      <div class="controls-hint">Tap Left / Right side or Swipe to switch lanes</div>
+      <button class="policy-link-btn" id="openPolicyBtn">Privacy Policy</button>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="hidden">
+    <div class="policy-box">
+      <h2>Privacy Policy for Turbo Lanes</h2>
+      <div class="policy-meta"><strong>Last updated:</strong> December 2026</div>
+
+      <p>Turbo Lanes respects your privacy. This game does not collect, store, or share personal information such as your name, email address, phone number, or exact location.</p>
+
+      <h3>Game Data and Storage</h3>
+      <p>Your high score, points/coins, unlocked cars, and game preferences are stored locally on your own device using browser storage. This data remains on your device.</p>
+
+      <h3>Third-Party Services</h3>
+      <p>If third-party services, ads, or analytics are added in future updates, this privacy policy will be updated to reflect those changes.</p>
+
+      <h3>Contact</h3>
+      <p>If you have questions about this privacy policy, you can reach out through the official GitHub repository: <strong>ravisanghtpar99-pixel</strong>.</p>
+
+      <button class="btn btn-secondary btn-small" id="closePolicyBtn" style="margin-top: 16px;">Close</button>
+    </div>
+  </div>
+
+  <!-- Garage Screen -->
+  <div id="garageScreen" class="screen hidden">
+    <div class="garage-header">
+      <button class="back-btn" id="closeGarageBtn">← Back</button>
+      <div style="font-weight:900; font-size:18px;">GARAGE</div>
+      <div class="pill">★ <span id="garageCoins">0</span></div>
+    </div>
+
+    <div class="garage-grid" id="garageGrid"></div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pauseScreen" class="screen hidden" style="background: rgba(9, 6, 23, 0.88); justify-content: center; gap: 16px;">
+    <div class="title-box" style="margin-bottom: 16px;">
+      <div class="game-title" style="font-size:36px;">PAUSED</div>
+    </div>
+    <button class="btn btn-primary" id="resumeBtn">Resume Race</button>
+    <button class="btn btn-secondary" id="quitBtn">Home Screen</button>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameOverScreen" class="screen hidden" style="justify-content: center; gap: 16px;">
+    <div class="title-box">
+      <div class="game-title" style="font-size:38px;">GAME OVER</div>
+      <div class="subtitle" id="earnedText">+0 Coins Earned</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Final Score</div>
+      <div class="card-value" id="finalScore">0</div>
+      <div class="card-label" style="margin-top:12px;">Best Score</div>
+      <div style="font-size:22px; font-weight:800; color:#00f0ff;" id="finalHighScore">0</div>
+    </div>
+
+    <button class="btn btn-primary" id="playAgainBtn">Play Again</button>
+    <button class="btn btn-secondary" id="goHomeBtn">Garage / Home</button>
+  </div>
+
+  <div id="toast" class="toast hidden">Not enough points!</div>
+</div>
+
+<script>
+  // --- Game Data & Persistence ---
+  const CARS = [
+    { id: 'neon', name: 'Neon Racer', cost: 0, color: '#ff2a85', accent: '#00f0ff', speedBonus: 1.0, desc: 'Balanced Starter' },
+    { id: 'velocity', name: 'Velocity X', cost: 500, color: '#00a8ff', accent: '#ffffff', speedBonus: 1.05, desc: 'Smooth Handling' },
+    { id: 'thunder', name: 'Thunder GT', cost: 1200, color: '#00f5d4', accent: '#130b2e', speedBonus: 1.1, desc: 'Turbo Boost' },
+    { id: 'razor', name: 'Razor GT', cost: 2500, color: '#ffb703', accent: '#1d1e2c', speedBonus: 1.15, desc: 'Pro Interceptor' },
+    { id: 'speedster', name: 'Speedster Pro', cost: 5000, color: '#9b5de5', accent: '#fee440', speedBonus: 1.2, desc: 'Hyper Machine' }
+  ];
+
+  const THEMES = [
+    { name: 'LEVEL 1 - NEON NIGHT', road: '#16112b', line: '#00f0ff', edge: '#ff2a85', bg: '#0c071c' },
+    { name: 'LEVEL 2 - SUNSET DRIVE', road: '#241226', line: '#ffd84d', edge: '#ff5e62', bg: '#160918' },
+    { name: 'LEVEL 3 - CYBER EMERALD', road: '#0f2424', line: '#00f5d4', edge: '#00bbf9', bg: '#071414' },
+    { name: 'LEVEL 4 - SOLAR OVERDRIVE', road: '#261a10', line: '#ff9f1c', edge: '#ffbf69', bg: '#140c06' }
+  ];
+
+  let saveData = JSON.parse(localStorage.getItem('turboLanesSave')) || {
+    highScore: 0,
+    coins: 600,
+    unlocked: ['neon'],
+    selected: 'neon'
+  };
+
+  function persist() {
+    localStorage.setItem('turboLanesSave', JSON.stringify(saveData));
+    updateUIStats();
+  }
+
+  function getSelectedCar() {
+    return CARS.find(c => c.id === saveData.selected) || CARS[0];
+  }
+
+  // --- UI References ---
+  const homeScreen = document.getElementById('homeScreen');
+  const garageScreen = document.getElementById('garageScreen');
+  const pauseScreen = document.getElementById('pauseScreen');
+  const gameOverScreen = document.getElementById('gameOverScreen');
+  const privacyModal = document.getElementById('privacyModal');
+  const hud = document.getElementById('hud');
+  const toastEl = document.getElementById('toast');
+  const levelBanner = document.getElementById('levelBanner');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('hidden');
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
+  }
+
+  function updateUIStats() {
+    document.getElementById('homeCoins').textContent = saveData.coins;
+    document.getElementById('garageCoins').textContent = saveData.coins;
+    document.getElementById('homeHighScore').textContent = saveData.highScore;
+    document.getElementById('homeCarName').textContent = getSelectedCar().name;
+  }
+
+  function renderGarage() {
+    const grid = document.getElementById('garageGrid');
+    grid.innerHTML = '';
+    CARS.forEach(car => {
+      const isUnlocked = saveData.unlocked.includes(car.id);
+      const isSelected = saveData.selected === car.id;
+
+      const card = document.createElement('div');
+      card.className = 'car-card' + (isSelected ? ' active' : '');
+      card.innerHTML = `
+        <div>
+          <div class="car-preview" style="background: linear-gradient(180deg, ${car.color}, ${car.accent});"></div>
+          <div class="car-name">${car.name}</div>
+          <div class="car-stat">${car.desc}</div>
+        </div>
+      `;
+
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-small ' + (isSelected ? 'btn-secondary' : 'btn-primary');
+      if (isSelected) {
+        btn.textContent = 'Selected';
+        btn.style.marginTop = '0';
+      } else if (isUnlocked) {
+        btn.textContent = 'Select';
+        btn.onclick = () => {
+          saveData.selected = car.id;
+          persist();
+          renderGarage();
+        };
+      } else {
+        btn.textContent = `Unlock ★ ${car.cost}`;
+        btn.onclick = () => {
+          if (saveData.coins >= car.cost) {
+            saveData.coins -= car.cost;
+            saveData.unlocked.push(car.id);
+            saveData.selected = car.id;
+            persist();
+            renderGarage();
+            showToast(`${car.name} Unlocked!`);
+          } else {
+            showToast('Not enough points!');
+          }
+        };
+      }
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  }
+
+  // --- Canvas & Game Engine ---
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let width = 0, height = 0;
+
+  function resize() {
+    const rect = document.getElementById('app').getBoundingClientRect();
+    width = canvas.width = rect.width;
+    height = canvas.height = rect.height;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let gameState = 'HOME';
+  let score = 0;
+  let sessionCoins = 0;
+  let currentLevel = 1;
+  let roadOffset = 0;
+  let playerLane = 1;
+  let playerX = 0;
+  let enemies = [];
+  let pickups = [];
+  let spawnTimer = 0;
+  let coinTimer = 0;
+  let lastTime = 0;
+
+  function getLaneX(lane) {
+    const roadWidth = width * 0.78;
+    const roadLeft = (width - roadWidth) / 2;
+    const laneWidth = roadWidth / 3;
+    return roadLeft + laneWidth * lane + laneWidth / 2;
+  }
+
+  function startGame() {
+    score = 0;
+    sessionCoins = 0;
+    currentLevel = 1;
+    playerLane = 1;
+    playerX = getLaneX(1);
+    enemies = [];
+    pickups = [];
+    spawnTimer = 0;
+    coinTimer = 0;
+    gameState = 'PLAYING';
+
+    homeScreen.classList.add('hidden');
+    garageScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    gameOverScreen.classList.add('hidden');
+    privacyModal.classList.add('hidden');
+    hud.classList.remove('hidden');
+
+    document.getElementById('hudScore').textContent = '0';
+    document.getElementById('hudCoins').textContent = saveData.coins;
+    showLevelBanner(THEMES[0].name);
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function showLevelBanner(text) {
+    levelBanner.textContent = text;
+    levelBanner.style.opacity = '1';
+    clearTimeout(window.bannerTimer);
+    window.bannerTimer = setTimeout(() => {
+      levelBanner.style.opacity = '0';
+    }, 1800);
+  }
+
+  function moveLeft() {
+    if (gameState !== 'PLAYING') return;
+    if (playerLane > 0) playerLane--;
+  }
+
+  function moveRight() {
+    if (gameState !== 'PLAYING') return;
+    if (playerLane < 2) playerLane++;
+  }
+
+  let touchStartX = null;
+  canvas.addEventListener('touchstart', (e) => {
+    if (gameState !== 'PLAYING') return;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', (e) => {
+    if (gameState !== 'PLAYING' || touchStartX === null) return;
+    const endX = e.changedTouches[0].clientX;
+    const diff = endX - touchStartX;
+    if (Math.abs(diff) > 25) {
+      if (diff < 0) moveLeft();
+      else moveRight();
+    } else {
+      const rect = canvas.getBoundingClientRect();
+      const tapX = endX - rect.left;
+      if (tapX < width / 2) moveLeft();
+      else moveRight();
+    }
+    touchStartX = null;
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (gameState !== 'PLAYING') return;
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    if (clickX < width / 2) moveLeft();
+    else moveRight();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') moveLeft();
+    if (e.key === 'ArrowRight' || e.key === 'd') moveRight();
+  });
+
+  function drawCar(x, y, w, h, mainColor, stripeColor, isPlayer) {
+    ctx.save();
+    ctx.translate(x - w / 2, y - h / 2);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.roundRect(4, 6, w, h, 12);
+    ctx.fill();
+
+    ctx.fillStyle = mainColor;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 12);
+    ctx.fill();
+
+    ctx.fillStyle = stripeColor;
+    ctx.fillRect(w * 0.42, 4, w * 0.16, h - 8);
+
+    ctx.fillStyle = '#0c1024';
+    ctx.beginPath();
+    ctx.roundRect(w * 0.16, isPlayer ? h * 0.24 : h * 0.52, w * 0.68, h * 0.22, 5);
+    ctx.fill();
+
+    ctx.fillStyle = isPlayer ? '#00f0ff' : '#ff2a55';
+    const lightY = isPlayer ? 2 : h - 6;
+    ctx.fillRect(6, lightY, 10, 4);
+    ctx.fillRect(w - 16, lightY, 10, 4);
+
+    ctx.restore();
+  }
+
+  function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    hud.classList.add('hidden');
+    const finalScore = Math.floor(score);
+    const earned = Math.floor(finalScore / 10) + sessionCoins;
+    saveData.coins += earned;
+    if (finalScore > saveData.highScore) {
+      saveData.highScore = finalScore;
+    }
+    persist();
+
+    document.getElementById('finalScore').textContent = finalScore;
+    document.getElementById('finalHighScore').textContent = saveData.highScore;
+    document.getElementById('earnedText').textContent = `+${earned} Points Added to Garage!`;
+    gameOverScreen.classList.remove('hidden');
+  }
+
+  function loop(now) {
+    if (gameState !== 'PLAYING') return;
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    const carObj = getSelectedCar();
+    const baseSpeed = (320 + Math.min(score * 0.35, 380)) * carObj.speedBonus;
+    score += dt * 45;
+    document.getElementById('hudScore').textContent = Math.floor(score);
+
+    const newLevel = Math.floor(score / 300) + 1;
+    if (newLevel !== currentLevel) {
+      currentLevel = newLevel;
+      const theme = THEMES[(currentLevel - 1) % THEMES.length];
+      showLevelBanner(theme.name);
+    }
+
+    const theme = THEMES[(currentLevel - 1) % THEMES.length];
+
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const roadWidth = width * 0.78;
+    const roadLeft = (width - roadWidth) / 2;
+    const laneWidth = roadWidth / 3;
+
+    ctx.fillStyle = theme.road;
+    ctx.fillRect(roadLeft, 0, roadWidth, height);
+
+    ctx.fillStyle = theme.edge;
+    ctx.fillRect(roadLeft - 5, 0, 5, height);
+    ctx.fillRect(roadLeft + roadWidth, 0, 5, height);
+
+    roadOffset = (roadOffset + baseSpeed * dt) % 60;
+    ctx.strokeStyle = theme.line;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([32, 28]);
+    ctx.lineDashOffset = -roadOffset;
+    for (let i = 1; i <= 2; i++) {
+      const lx = roadLeft + laneWidth * i;
+      ctx.beginPath();
+      ctx.moveTo(lx, 0);
+      ctx.lineTo(lx, height);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    const targetX = getLaneX(playerLane);
+    playerX += (targetX - playerX) * Math.min(1, dt * 18);
+    const carW = Math.min(laneWidth * 0.56, 54);
+    const carH = carW * 1.75;
+    const playerY = height - carH - 36;
+
+    spawnTimer += dt;
+    const spawnInterval = Math.max(0.52, 1.15 - score * 0.0005);
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      const lane = Math.floor(Math.random() * 3);
+      const enemyColors = ['#ff3b30', '#ff9500', '#af52de', '#34c759'];
+      enemies.push({
+        lane,
+        y: -carH,
+        speed: baseSpeed * (0.72 + Math.random() * 0.18),
+        color: enemyColors[Math.floor(Math.random() * enemyColors.length)]
+      });
+    }
+
+    coinTimer += dt;
+    if (coinTimer >= 1.6) {
+      coinTimer = 0;
+      const lane = Math.floor(Math.random() * 3);
+      pickups.push({ lane, y: -30 });
+    }
+
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const p = pickups[i];
+      p.y += baseSpeed * 0.85 * dt;
+      const px = getLaneX(p.lane);
+
+      ctx.fillStyle = '#ffd84d';
+      ctx.beginPath();
+      ctx.arc(px, p.y, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (Math.abs(px - playerX) < carW * 0.75 && Math.abs(p.y - playerY) < carH * 0.65) {
+        sessionCoins += 15;
+        document.getElementById('hudCoins').textContent = saveData.coins + sessionCoins;
+        pickups.splice(i, 1);
+        continue;
+      }
+      if (p.y > height + 40) pickups.splice(i, 1);
+    }
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      e.y += e.speed * dt;
+      const ex = getLaneX(e.lane);
+      drawCar(ex, e.y, carW, carH, e.color, '#ffffff', false);
+
+      if (Math.abs(ex - playerX) < carW * 0.72 && Math.abs(e.y - playerY) < carH * 0.82) {
+        triggerGameOver();
+        return;
+      }
+      if (e.y > height + carH) enemies.splice(i, 1);
+    }
+
+    drawCar(playerX, playerY, carW, carH, carObj.color, carObj.accent, true);
+
+    requestAnimationFrame(loop);
+  }
+
+  // --- Button Listeners ---
+  document.getElementById('startBtn').onclick = startGame;
+  document.getElementById('playAgainBtn').onclick = startGame;
+
+  document.getElementById('openGarageBtn').onclick = () => {
+    renderGarage();
+    homeScreen.classList.add('hidden');
+    garageScreen.classList.remove('hidden');
+  };
+
+  document.getElementById('closeGarageBtn').onclick = () => {
+    garageScreen.classList.add('hidden');
+    homeScreen.classList.remove('hidden');
+  };
+
+  document.getElementById('openPolicyBtn').onclick = () => {
+    privacyModal.classList.remove('hidden');
+  };
+
+  document.getElementById('closePolicyBtn').onclick = () => {
+    privacyModal.classList.add('hidden');
+  };
+
+  document.getElementById('pauseBtn').onclick = () => {
+    if (gameState === 'PLAYING') {
+      gameState = 'PAUSED';
+      pauseScreen.classList.remove('hidden');
+    }
+  };
+
+  document.getElementById('resumeBtn').onclick = () => {
+    pauseScreen.classList.add('hidden');
+    gameState = 'PLAYING';
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  };
+
+  document.getElementById('quitBtn').onclick = () => {
+    gameState = 'HOME';
+    pauseScreen.classList.add('hidden');
+    hud.classList.add('hidden');
+    homeScreen.classList.remove('hidden');
+  };
+
+  document.getElementById('goHomeBtn').onclick = () => {
+    gameState = 'HOME';
+    gameOverScreen.classList.add('hidden');
+    homeScreen.classList.remove('hidden');
+  };
+
+  updateUIStats();
+</script>
 </body>
-  </html>
+</html>
